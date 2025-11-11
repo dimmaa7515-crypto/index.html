@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Торцы с артикулами (Google Sync)</title>
+  
+  <!-- PWA -->
+  <link rel="manifest" href="#inline-manifest">
+  <meta name="theme-color" content="#2196F3">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://via.placeholder.com/192/2196F3/FFFFFF?text=App">
+  <link rel="apple-touch-icon" href="https://via.placeholder.com/192/2196F3/FFFFFF?text=App">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Торцы">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: left;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stats-panel {
+      background: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      font-size: 14px;
+      min-width: 220px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .stats-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .refresh-btn, .history-btn, .sync-btn {
+      background: #03A9F4;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .history-btn {
+      background: #9C27B0;
+    }
+
+    .sync-btn {
+      background: #4CAF50;
+    }
+
+    .refresh-btn:hover, .history-btn:hover, .sync-btn:hover {
+      opacity: 0.9;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #2196F3;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .edit-btn {
+      background: #FF9800;
+      margin-left: 5px;
+    }
+
+    .delete-btn {
+      background: #F44336;
+      margin-left: 5px;
+    }
+
+    .export-btn {
+      background: #4CAF50;
+    }
+
+    .reset-btn {
+      background: #9E9E9E;
+    }
+
+    .add-end-btn {
+      background: #388E3C;
+    }
+
+    .delete-end-btn {
+      background: #D32F2F;
+    }
+
+    .rename-end-btn {
+      background: #7B1FA2;
+      font-size: 10px;
+      padding: 2px 6px;
+      margin-left: 4px;
+    }
+
+    .backup-btn {
+      background: #673AB7;
+    }
+
+    .restore-btn {
+      background: #3F51B5;
+    }
+
+    .qr-btn {
+      background: #4CAF50;
+      font-size: 10px;
+      padding: 2px 6px;
+      margin-left: 4px;
+    }
+
+    .import-btn {
+      background: #FF9800;
+      color: white;
+    }
+
+    .ends-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .end {
+      width: 100px;
+      height: 100px;
+      border: 2px solid;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      position: relative;
+      padding: 6px;
+      text-align: center;
+      box-sizing: border-box;
+      transition: background 0.3s;
+    }
+
+    .end.active {
+      background: #4CAF50;
+      border-color: #2E7D32;
+    }
+    .end.expiring {
+      background: #FFC107;
+      color: black;
+      border-color: #FF8F00;
+    }
+    .end.expired {
+      background: #F44336;
+      border-color: #D32F2F;
+    }
+    .end.empty {
+      background: #9E9E9E;
+      border-color: #616161;
+    }
+
+    .end:hover {
+      opacity: 0.9;
+    }
+
+    .end-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    .end-name {
+      font-size: 12px;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .end-actions {
+      display: none;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 4px;
+    }
+
+    .end:hover .end-actions {
+      display: flex;
+      gap: 2px;
+    }
+
+    .end-count {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: bold;
+    }
+
+    .tooltip {
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 10px;
+      width: 320px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      z-index: 10;
+      display: none;
+      font-size: 14px;
+    }
+
+    .tooltip ul {
+      margin: 0;
+      padding-left: 15px;
+    }
+
+    .tooltip li {
+      margin-bottom: 10px;
+      position: relative;
+      color: black;
+    }
+
+    .tooltip li * {
+      color: black !important;
+    }
+
+    .tooltip h4 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: black;
+    }
+
+    .tooltip-end-actions {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 6px;
+    }
+
+    .visual-preview {
+      position: absolute;
+      top: -60px;
+      right: -130px;
+      width: 120px;
+      height: 60px;
+      background: #fff9c4;
+      border: 1px solid #ffd54f;
+      border-radius: 4px;
+      padding: 5px;
+      font-size: 11px;
+      display: none;
+      z-index: 20;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      color: black;
+    }
+
+    .article-item:hover .visual-preview {
+      display: block;
+    }
+
+    .hall-plan-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    #hallPlan {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: zoom-in;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    #hallPlan:hover {
+      transform: scale(1.02);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      overflow: auto;
+    }
+
+    .modal-content {
+      margin: auto;
+      display: block;
+      width: 90%;
+      max-width: 1200px;
+      max-height: 90vh;
+      object-fit: contain;
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: #fff;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: #bbb;
+    }
+
+    .screenshots-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .screenshot-item {
+      width: 200px;
+      height: 150px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .screenshot-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #historyModal .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+      color: black;
+    }
+
+    #historyList {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    .history-time {
+      color: #666;
+      font-size: 12px;
+    }
+
+    #qrModal .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 320px;
+      text-align: center;
+      color: black;
+    }
+
+    #qrCodeContainer {
+      margin: 15px auto;
+      width: 230px;
+      height: 230px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px dashed #ccc;
+    }
+    #qrCodeContainer canvas {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .stats-panel {
+        width: auto;
+        min-width: 140px;
+      }
+      .form-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .end {
+        width: 76px;
+        height: 76px;
+        font-size: 11px;
+      }
+      .end-count {
+        font-size: 20px;
+      }
+      .tooltip {
+        width: 280px;
+      }
+      .screenshot-item {
+        width: 140px;
+        height: 105px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-container">
+    <h1>Схема торцов</h1>
+    <div class="header-right">
+      <button class="refresh-btn" onclick="location.reload()" title="Обновить данные и статусы">🔄 Обновить</button>
+      <button class="sync-btn" onclick="loadFromCloud()" title="Загрузить актуальные данные из облака">☁️ Синхронизировать</button>
+      <button class="history-btn" onclick="showHistory()">📖 История</button>
+      <div class="stats-panel" id="statsPanel">
+        <div class="stats-row"><strong>Всего:</strong> <span id="totalCount">0</span></div>
+        <div class="stats-row"><strong>Активных:</strong> <span id="activeCount">0</span></div>
+        <div class="stats-row"><strong>Просрочено:</strong> <span id="expiredCount">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Выберите торец:</label>
+        <select id="endSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>Артикул:</label>
+        <input type="text" id="articleInput" placeholder="Введите артикул">
+      </div>
+      <div class="form-group">
+        <label>Ссылка на скрин (URL):</label>
+        <input type="url" id="urlInput" placeholder="https://example.com/screen.jpg">
+      </div>
+      <div class="form-group">
+        <label>Дата размещения:</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="form-group">
+        <label>Дата окончания (опционально):</label>
+        <input type="date" id="endDateInput">
+      </div>
+    </div>
+    <div class="form-row">
+      <button onclick="addArticle()">Добавить артикул</button>
+      <button class="export-btn" onclick="exportToExcel()">Экспорт в Excel</button>
+      <button class="backup-btn" onclick="exportBackup()">💾 Локальная копия (.json)</button>
+      <button class="add-end-btn" onclick="addEnd()">➕ Добавить торец</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h3>Фильтрация</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Артикул (содержит):</label>
+        <input type="text" id="filterArticle" placeholder="Поиск по артикулу" oninput="applyFilters()">
+      </div>
+      <div class="form-group">
+        <label>Дата от (размещения):</label>
+        <input type="date" id="filterDateFrom" oninput="applyFilters()">
+      </div>
+      <div class="form-group">
+        <label>Дата до (размещения):</label>
+        <input type="date" id="filterDateTo" oninput="applyFilters()">
+      </div>
+      <div class="form-group">
+        <label>Статус:</label>
+        <select id="filterStatus" oninput="applyFilters()">
+          <option value="all">Все</option>
+          <option value="active">Только активные</option>
+        </select>
+      </div>
+      <div class="form-group" style="align-self: end;">
+        <button class="reset-btn" onclick="resetFilters()">Сбросить фильтры</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ends-container" id="endsContainer"></div>
+  <div class="screenshots-container" id="screenshotsContainer"></div>
+
+  <div class="hall-plan-container">
+    <h3>План торгового зала</h3>
+    <div style="margin-bottom:10px;">
+      <button onclick="document.getElementById('planUpload').click()">📁 Загрузить свой план</button>
+      <input type="file" id="planUpload" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadPlan(event)">
+      
+      <button class="restore-btn" onclick="document.getElementById('backupRestore').click()" style="margin-left:8px;">📂 Восстановить из локальной копии</button>
+      <input type="file" id="backupRestore" accept=".json" style="display:none" onchange="restoreFromBackup(event)">
+      
+      <button onclick="resetPlan()" style="margin-left:8px;background:#9E9E9E">🔄 Сбросить на стандартный</button>
+    </div>
+    <img id="hallPlan" src="" alt="План торгового зала">
+  </div>
+
+  <!-- Модальные окна -->
+  <div id="imageModal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="modalImage">
+  </div>
+
+  <div id="historyModal" class="modal">
+    <span class="close" onclick="closeHistoryModal()">&times;</span>
+    <div class="modal-content">
+      <h3>История изменений</h3>
+      <div id="historyList"></div>
+      <button class="reset-btn" style="margin-top:10px;" onclick="clearHistory()">Очистить историю</button>
+    </div>
+  </div>
+
+  <div id="qrModal" class="modal">
+    <span class="close" onclick="closeQrModal()">&times;</span>
+    <div class="modal-content">
+      <h4>QR-код торца</h4>
+      <div id="qrCodeContainer">Загрузка...</div>
+      <p>Отсканируйте, чтобы увидеть данные</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    // === ⚠️ ВСТАВЬТЕ СЮДА СВОЙ WEB APP URL ИЗ GOOGLE APPS SCRIPT ===
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyrW-HwRZLHNziTaRBbxid-3QeJgow9HzWkDC_VH3em2dbInFZ8lj5JDc-Lo2ynLq9c_g/exec';
+
+    const STORAGE_KEY = 'endsData_v8';
+    const PLAN_STORAGE_KEY = 'hallPlanImage';
+    const HISTORY_KEY = 'historyLog_v1';
+    const DELETE_PASSWORD = '123';
+
+    let endsData = [];
+    let hallPlanSrc = localStorage.getItem(PLAN_STORAGE_KEY) || 
+                      'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&auto=format&fit=crop&q=80';
+    let currentEndIndex = null;
+    let currentFilters = { article: '', dateFrom: '', dateTo: '', status: 'all' };
+
+    function loadQrLibrary() {
+      return new Promise((resolve, reject) => {
+        if (window.QRCode) {
+          resolve();
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Ошибка загрузки QRCode'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function initDefaultEnds(count) {
+      return Array.from({ length: count }, (_, i) => ({
+        name: `Торец ${i + 1}`,
+        articles: []
+      }));
+    }
+
+    function addToHistory(action, details = '') {
+      const log = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      const entry = {
+        time: new Date().toISOString(),
+        action,
+        details
+      };
+      log.unshift(entry);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(log.slice(0, 100)));
+      updateStats();
+    }
+
+    // Основное сохранение — в облако
+    function saveData() {
+      saveToCloud();
+    }
+
+    function savePlan(src) {
+      localStorage.setItem(PLAN_STORAGE_KEY, src);
+      hallPlanSrc = src;
+      document.getElementById('hallPlan').src = src;
+    }
+
+    function getToday() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function isArticleActive(article) {
+      const today = getToday();
+      const start = article.date;
+      const end = article.endDate;
+      if (end) {
+        return start <= today && today <= end;
+      } else {
+        return start <= today;
+      }
+    }
+
+    function isArticleExpired(article) {
+      const today = getToday();
+      const end = article.endDate;
+      if (end) {
+        return today > end;
+      }
+      return false;
+    }
+
+    function updateStats() {
+      let total = 0;
+      let active = 0;
+      let expired = 0;
+
+      endsData.forEach(end => {
+        end.articles.forEach(article => {
+          total++;
+          if (isArticleActive(article)) {
+            active++;
+          } else if (isArticleExpired(article)) {
+            expired++;
+          }
+        });
+      });
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('activeCount').textContent = active;
+      document.getElementById('expiredCount').textContent = expired;
+    }
+
+    // ✅ ИСПРАВЛЕНО: любой просроченный артикул = красный торец
+    function getEndStatus(end) {
+      if (end.articles.length === 0) return 'empty';
+
+      const hasExpired = end.articles.some(isArticleExpired);
+      if (hasExpired) return 'expired';
+
+      const hasActive = end.articles.some(isArticleActive);
+      if (hasActive) return 'active';
+
+      const hasExpiring = end.articles.some(a => {
+        if (!a.endDate) return false;
+        const today = new Date();
+        const endDate = new Date(a.endDate);
+        const diffTime = endDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays > 0 && diffDays <= 3;
+      });
+      if (hasExpiring) return 'expiring';
+
+      return 'expired';
+    }
+
+    function passesFilter(item) {
+      const f = currentFilters;
+      const matchesArticle = !f.article || item.article.toLowerCase().includes(f.article);
+      const matchesDate = (!f.dateFrom || item.date >= f.dateFrom) && (!f.dateTo || item.date <= f.dateTo);
+      const matchesStatus = f.status === 'all' || (f.status === 'active' && isArticleActive(item));
+      return matchesArticle && matchesDate && matchesStatus;
+    }
+
+    // === GOOGLE SYNC FUNCTIONS ===
+
+    async function loadFromCloud() {
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        endsData = data.endsData || initDefaultEnds(10);
+        // Сохраняем локально как резерв
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(endsData));
+        renderEndSelect();
+        renderEnds();
+        endsData.forEach((_, i) => updateTooltip(i));
+        updateStats();
+        console.log('Данные загружены из облака');
+      } catch (err) {
+        console.error('Ошибка загрузки из облака:', err);
+        alert('❌ Не удалось загрузить данные из облака. Попытка использовать локальную копию.');
+        // Резерв: локальные данные
+        endsData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || initDefaultEnds(10);
+        renderEndSelect();
+        renderEnds();
+        endsData.forEach((_, i) => updateTooltip(i));
+        updateStats();
+      }
+    }
+
+    async function saveToCloud() {
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(endsData)
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(endsData)); // резерв
+          addToHistory('Данные сохранены в облако', '');
+          alert('✅ Данные успешно сохранены в Google Таблицу!');
+        } else {
+          throw new Error('Ошибка ответа от сервера');
+        }
+      } catch (err) {
+        console.error('Ошибка сохранения в облако:', err);
+        alert('❌ Не удалось сохранить данные в облако. Сохранено локально.');
+        // Сохраняем локально
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(endsData));
+        updateStats();
+      }
+    }
+
+    // === ОСТАЛЬНЫЕ ФУНКЦИИ (без изменений) ===
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromCloud(); // ← основная загрузка
+      document.getElementById('hallPlan').src = hallPlanSrc;
+      document.getElementById('dateInput').value = getToday();
+      document.getElementById('hallPlan').addEventListener('click', openModal);
+    });
+
+    function renderEndSelect() {
+      const select = document.getElementById('endSelect');
+      select.innerHTML = '';
+      endsData.forEach((end, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = end.name;
+        select.appendChild(option);
+      });
+    }
+
+    function renderEnds() {
+      const container = document.getElementById('endsContainer');
+      container.innerHTML = '';
+      endsData.forEach((end, i) => {
+        const status = getEndStatus(end);
+        const count = end.articles.length;
+
+        const endDiv = document.createElement('div');
+        endDiv.className = `end ${status}`;
+        endDiv.dataset.index = i;
+
+        const header = document.createElement('div');
+        header.className = 'end-header';
+        const nameSpan = document.createElement('div');
+        nameSpan.className = 'end-name';
+        nameSpan.textContent = end.name;
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'end-actions';
+        actionsDiv.innerHTML = `
+          <button class="rename-end-btn" title="Переименовать" onclick="event.stopPropagation(); renameEnd(${i})">✏️</button>
+          <button class="delete-end-btn" title="Удалить" onclick="event.stopPropagation(); requestDeleteEnd(${i})">✕</button>
+          <button class="qr-btn" title="QR-код" onclick="event.stopPropagation(); showQrForEnd(${i})">ＱＲ</button>
+        `;
+        header.appendChild(nameSpan);
+        header.appendChild(actionsDiv);
+
+        const countSpan = document.createElement('div');
+        countSpan.className = 'end-count';
+        countSpan.textContent = count;
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'tooltip';
+        tooltip.innerHTML = `
+          <h4>Артикулы (${count}):</h4>
+          <ul></ul>
+          <div class="tooltip-end-actions">
+            <button class="rename-end-btn" onclick="renameEnd(${i})">✏️ Переименовать</button>
+            <button class="delete-end-btn" onclick="requestDeleteEnd(${i})">✕ Удалить торец</button>
+            <button class="qr-btn" onclick="showQrForEnd(${i})">ＱＲ</button>
+          </div>
+        `;
+
+        endDiv.appendChild(header);
+        endDiv.appendChild(countSpan);
+        endDiv.appendChild(tooltip);
+
+        endDiv.addEventListener('click', () => showScreenshots(i));
+        endDiv.addEventListener('mouseenter', () => showTooltip(i));
+        endDiv.addEventListener('mouseleave', () => hideTooltip(i));
+
+        container.appendChild(endDiv);
+      });
+    }
+
+    async function showQrForEnd(endIndex) {
+      const end = endsData[endIndex];
+      const textLines = [`Торец: ${end.name}`];
+      
+      if (end.articles.length === 0) {
+        textLines.push("Нет артикулов");
+      } else {
+        end.articles.forEach(a => {
+          const datePart = a.endDate 
+            ? `${a.date} → ${a.endDate}`
+            : a.date;
+          textLines.push(`— Артикул: ${a.article} (${datePart})`);
+          if (a.url && a.url.trim() !== '') {
+            textLines.push(`  Скрин: ${a.url}`);
+          } else {
+            textLines.push(`  Скрин: —`);
+          }
+        });
+      }
+
+      const qrText = textLines.join('\n');
+      const container = document.getElementById('qrCodeContainer');
+      container.innerHTML = 'Загрузка QR-кода...';
+      document.getElementById('qrModal').style.display = 'block';
+
+      try {
+        await loadQrLibrary();
+        container.innerHTML = '';
+        new QRCode(container, {
+          text: qrText,
+          width: 220,
+          height: 220,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        console.error("Ошибка генерации QR:", e);
+        container.innerHTML = '<p style="color:red;">❌ Не удалось создать QR-код</p>';
+      }
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').style.display = 'none';
+      document.getElementById('qrCodeContainer').innerHTML = '';
+    }
+
+    function showHistory() {
+      const log = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      const list = document.getElementById('historyList');
+      if (log.length === 0) {
+        list.innerHTML = '<p>История пуста</p>';
+      } else {
+        list.innerHTML = log.map(entry => {
+          const time = new Date(entry.time).toLocaleString('ru-RU');
+          return `<div class="history-item"><strong>${entry.action}</strong><br><span class="history-time">${time}</span><br>${entry.details || ''}</div>`;
+        }).join('');
+      }
+      document.getElementById('historyModal').style.display = 'block';
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').style.display = 'none';
+    }
+
+    function clearHistory() {
+      if (confirm('Очистить всю историю?')) {
+        localStorage.removeItem(HISTORY_KEY);
+        document.getElementById('historyList').innerHTML = '<p>История очищена</p>';
+      }
+    }
+
+    function showScreenshots(endIndex) {
+      currentEndIndex = endIndex;
+      const container = document.getElementById('screenshotsContainer');
+      const articles = endsData[endIndex].articles.filter(a => a.url && a.url.trim() !== '');
+      if (articles.length === 0) {
+        container.innerHTML = '<p>Нет скриншотов для этого торца.</p>';
+      } else {
+        container.innerHTML = articles.map(a => `
+          <div class="screenshot-item">
+            <img src="${a.url}" alt="Скриншот ${a.article}" onerror="this.style.display='none'">
+          </div>
+        `).join('');
+      }
+    }
+
+    function showTooltip(endIndex) {
+      document.querySelector(`.end[data-index="${endIndex}"] .tooltip`).style.display = 'block';
+    }
+
+    function hideTooltip(endIndex) {
+      document.querySelector(`.end[data-index="${endIndex}"] .tooltip`).style.display = 'none';
+    }
+
+    function requestDeleteEnd(index) {
+      const password = prompt('Введите пароль для удаления торца:');
+      if (password !== DELETE_PASSWORD) {
+        alert('Неверный пароль. Удаление отменено.');
+        return;
+      }
+      deleteEnd(index);
+    }
+
+    function renameEnd(index) {
+      const oldName = endsData[index].name;
+      const newName = prompt('Введите новое имя торца:', oldName);
+      if (newName !== null && newName.trim() !== '') {
+        endsData[index].name = newName.trim();
+        saveData();
+        addToHistory('Переименован торец', `${oldName} → ${newName}`);
+        renderEndSelect();
+        renderEnds();
+        updateTooltip(index);
+      }
+    }
+
+    function addEnd() {
+      const newIndex = endsData.length;
+      const defaultName = `Торец ${newIndex + 1}`;
+      endsData.push({ name: defaultName, articles: [] });
+      saveData();
+      addToHistory('Добавлен новый торец', defaultName);
+      renderEndSelect();
+      renderEnds();
+      document.getElementById('endSelect').value = newIndex;
+    }
+
+    function deleteEnd(index) {
+      const name = endsData[index].name;
+      if (endsData.length <= 1) {
+        alert('Нельзя удалить последний торец.');
+        return;
+      }
+      if (!confirm(`Удалить торец "${name}" со всеми артикулами?`)) return;
+      endsData.splice(index, 1);
+      saveData();
+      addToHistory('Удалён торец', name);
+      renderEndSelect();
+      renderEnds();
+      endsData.forEach((_, i) => updateTooltip(i));
+    }
+
+    function applyFilters() {
+      currentFilters.article = document.getElementById('filterArticle').value.trim().toLowerCase();
+      currentFilters.dateFrom = document.getElementById('filterDateFrom').value;
+      currentFilters.dateTo = document.getElementById('filterDateTo').value;
+      currentFilters.status = document.getElementById('filterStatus').value;
+      endsData.forEach((_, i) => updateTooltip(i));
+    }
+
+    function resetFilters() {
+      document.getElementById('filterArticle').value = '';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      document.getElementById('filterStatus').value = 'all';
+      currentFilters = { article: '', dateFrom: '', dateTo: '', status: 'all' };
+      endsData.forEach((_, i) => updateTooltip(i));
+    }
+
+    function updateTooltip(endIndex) {
+      const tooltipUl = document.querySelector(`.end[data-index="${endIndex}"] .tooltip ul`);
+      const articles = endsData[endIndex].articles;
+      const filtered = articles.filter(passesFilter);
+
+      if (filtered.length === 0) {
+        tooltipUl.innerHTML = articles.length === 0 
+          ? '<li>Пусто</li>' 
+          : '<li>Нет данных по фильтру</li>';
+      } else {
+        tooltipUl.innerHTML = filtered.map((item, idx) => {
+          const realIdx = endsData[endIndex].articles.findIndex(a => a === item);
+          const dateInfo = item.endDate 
+            ? `${item.date} → ${item.endDate}`
+            : item.date;
+          return `
+            <li class="article-item">
+              ${item.article} — ${dateInfo}
+              ${item.url ? `<br><small>🖼️ ${item.url}</small>` : ''}
+              <button class="edit-btn" onclick="editArticle(${endIndex}, ${realIdx})">Изменить</button>
+              <button class="delete-btn" onclick="deleteArticle(${endIndex}, ${realIdx})">Удалить</button>
+              <div class="visual-preview">Визуал артикула:<br><strong>${item.article}</strong></div>
+            </li>`;
+        }).join('');
+      }
+    }
+
+    function addArticle() {
+      const endIndex = parseInt(document.getElementById('endSelect').value);
+      const article = document.getElementById('articleInput').value.trim();
+      const url = document.getElementById('urlInput').value.trim();
+      const date = document.getElementById('dateInput').value;
+      const endDate = document.getElementById('endDateInput').value;
+      if (!article || !date) {
+        alert('Заполните артикул и дату размещения');
+        return;
+      }
+      endsData[endIndex].articles.push({ article, url, date, endDate: endDate || '' });
+      saveData();
+      addToHistory('Добавлен артикул', `${article} на ${endsData[endIndex].name}`);
+      updateTooltip(endIndex);
+      document.getElementById('articleInput').value = '';
+      document.getElementById('urlInput').value = '';
+      document.getElementById('endDateInput').value = '';
+    }
+
+    function editArticle(endIndex, itemIndex) {
+      const item = endsData[endIndex].articles[itemIndex];
+      const oldArticle = item.article;
+      const newArticle = prompt('Измените артикул:', item.article);
+      const newUrl = prompt('Измените ссылку на скрин:', item.url || '');
+      const newDate = prompt('Измените дату размещения (ГГГГ-ММ-ДД):', item.date);
+      const newEndDate = prompt('Измените дату окончания (опционально):', item.endDate || '');
+      if (newArticle !== null && newDate !== null) {
+        if (newArticle.trim() && newDate.trim()) {
+          endsData[endIndex].articles[itemIndex] = { 
+            article: newArticle.trim(), 
+            url: newUrl?.trim() || '', 
+            date: newDate.trim(),
+            endDate: newEndDate?.trim() || ''
+          };
+          saveData();
+          addToHistory('Изменён артикул', `${oldArticle} → ${newArticle} на ${endsData[endIndex].name}`);
+          updateTooltip(endIndex);
+          if (currentEndIndex === endIndex) showScreenshots(endIndex);
+        } else {
+          alert('Артикул и дата размещения обязательны.');
+        }
+      }
+    }
+
+    function deleteArticle(endIndex, itemIndex) {
+      const article = endsData[endIndex].articles[itemIndex].article;
+      if (confirm('Удалить этот артикул?')) {
+        endsData[endIndex].articles.splice(itemIndex, 1);
+        saveData();
+        addToHistory('Удалён артикул', `${article} с ${endsData[endIndex].name}`);
+        updateTooltip(endIndex);
+        if (currentEndIndex === endIndex) showScreenshots(endIndex);
+      }
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('❌ Библиотека SheetJS не загружена. Проверьте подключение к интернету и обновите страницу.');
+        return;
+      }
+
+      const exportData = [];
+      endsData.forEach(end => {
+        if (end.articles.length === 0) {
+          exportData.push({ 
+            'Торец': end.name, 
+            'Артикул': '', 
+            'URL': '', 
+            'Дата размещения': '', 
+            'Дата окончания': '' 
+          });
+        } else {
+          end.articles.forEach(item => {
+            exportData.push({ 
+              'Торец': end.name, 
+              'Артикул': item.article, 
+              'URL': item.url || '',
+              'Дата размещения': item.date,
+              'Дата окончания': item.endDate || ''
+            });
+          });
+        }
+      });
+
+      try {
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Торцы");
+        XLSX.writeFile(wb, `Торцы_${new Date().toISOString().slice(0,10)}.xlsx`);
+      } catch (err) {
+        console.error('Ошибка экспорта:', err);
+        alert('❌ Ошибка при создании Excel-файла: ' + err.message);
+      }
+    }
+
+    function exportBackup() {
+      const backup = {
+        endsData: endsData,
+        hallPlanSrc: hallPlanSrc,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `torcy_backup_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreFromBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const backup = JSON.parse(e.target.result);
+          if (!backup.endsData || !Array.isArray(backup.endsData)) {
+            throw new Error('Неверный формат файла: нет endsData');
+          }
+          endsData = backup.endsData;
+          if (backup.hallPlanSrc) {
+            hallPlanSrc = backup.hallPlanSrc;
+          }
+          saveData(); // ← сохранит и в облако!
+          addToHistory('Восстановление из локальной копии', '');
+          renderEndSelect();
+          renderEnds();
+          document.getElementById('hallPlan').src = hallPlanSrc;
+          endsData.forEach((_, i) => updateTooltip(i));
+          alert('✅ Данные успешно восстановлены!');
+        } catch (err) {
+          console.error(err);
+          alert('❌ Ошибка при восстановлении: ' + (err.message || 'некорректный файл'));
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openModal() {
+      const modal = document.getElementById('imageModal');
+      const modalImg = document.getElementById('modalImage');
+      modal.style.display = 'block';
+      modalImg.src = hallPlanSrc;
+    }
+
+    function closeModal() {
+      document.getElementById('imageModal').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', e => { 
+      if (e.key === 'Escape') {
+        closeModal();
+        closeHistoryModal();
+        closeQrModal();
+      }
+    });
+    window.onclick = e => { 
+      if (e.target === document.getElementById('imageModal')) closeModal();
+      if (e.target === document.getElementById('historyModal')) closeHistoryModal();
+      if (e.target === document.getElementById('qrModal')) closeQrModal();
+    };
+
+    function uploadPlan(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        alert('Поддерживаются только JPG, PNG и WebP.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX_WIDTH = 1920;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const quality = file.type === 'image/jpeg' ? 0.85 : 1.0;
+          const dataURL = canvas.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', quality);
+          if (dataURL.length > 5 * 1024 * 1024) {
+            alert('Изображение слишком большое. Попробуйте уменьшить размер.');
+            return;
+          }
+          savePlan(dataURL);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetPlan() {
+      if (confirm('Сбросить план на стандартный?')) {
+        localStorage.removeItem(PLAN_STORAGE_KEY);
+        hallPlanSrc = 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&auto=format&fit=crop&q=80';
+        document.getElementById('hallPlan').src = hallPlanSrc;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      const manifest = {
+        "name": "Торцы с артикулами",
+        "short_name": "Торцы",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#f5f5f5",
+        "theme_color": "#2196F3",
+        "icons": [
+          {
+            "src": "https://via.placeholder.com/192/2196F3/FFFFFF?text=App",
+            "sizes": "192x192",
+            "type": "image/png"
+          },
+          {
+            "src": "https://via.placeholder.com/512/2196F3/FFFFFF?text=App",
+            "sizes": "512x512",
+            "type": "image/png"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = url;
+      document.head.appendChild(link);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('text/javascript,' + encodeURIComponent(`
+        self.addEventListener('install', event => {
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', event => {
+          event.waitUntil(clients.claim());
+        });
+        self.addEventListener('fetch', event => {
+          return;
+        });
+      `)).catch(console.error);
+    }
+  </script>
+
+</body>
+</html>
+
